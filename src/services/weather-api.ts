@@ -84,14 +84,8 @@ export function resolveWeatherIconUrl(icon?: string | null, iconUrl?: string | n
   return resolveAssetUrl("/api/weather/icons/01d");
 }
 
-type ForecastConditionObj = {
-  text?: string;
-  icon?: string;
-  iconUrl?: string;
-  code?: number | string;
-};
-
-type ForecastDayPayload = Omit<WeatherForecastDay, "condition" | "dayName" | "tempMax" | "tempMin"> & {
+type ForecastDayRaw = {
+  date: string;
   dayName?: string;
   weekday?: string;
   tempMax?: number | null;
@@ -99,30 +93,35 @@ type ForecastDayPayload = Omit<WeatherForecastDay, "condition" | "dayName" | "te
   tempMaxC?: number | null;
   tempMinC?: number | null;
   conditionText?: string;
-  condition?: string | ForecastConditionObj;
+  conditionCode?: string | number | null;
+  icon?: string | null;
+  iconUrl?: string | null;
+  isRain?: boolean;
+  isStorm?: boolean;
+  condition?: string | {
+    text?: string;
+    icon?: string;
+    iconUrl?: string;
+    code?: number | string;
+  };
 };
 
-function mapForecastDay(raw: ForecastDayPayload): WeatherForecastDay {
-  const conditionObj =
-    raw.condition && typeof raw.condition === "object" ? (raw.condition as ForecastConditionObj) : null;
+function mapForecastDay(raw: ForecastDayRaw): WeatherForecastDay {
+  const conditionObj = typeof raw.condition === "object" && raw.condition !== null ? raw.condition : null;
   const icon = raw.icon || conditionObj?.icon || null;
   const iconUrl = raw.iconUrl || conditionObj?.iconUrl || null;
   const conditionText =
     conditionObj?.text ||
     raw.conditionText ||
     (typeof raw.condition === "string" ? raw.condition : "");
+  const code = raw.conditionCode ?? conditionObj?.code ?? null;
   return {
     date: raw.date,
     dayName: raw.dayName || raw.weekday || raw.date,
     tempMax: Number(raw.tempMax ?? raw.tempMaxC ?? 0),
     tempMin: Number(raw.tempMin ?? raw.tempMinC ?? 0),
     condition: conditionText,
-    conditionCode:
-      raw.conditionCode != null
-        ? String(raw.conditionCode)
-        : conditionObj?.code != null
-          ? String(conditionObj.code)
-          : null,
+    conditionCode: code != null ? String(code) : null,
     icon,
     iconUrl,
     isRain: raw.isRain,
@@ -139,7 +138,7 @@ export type WeatherForecastResult = {
 };
 
 export async function fetchWeatherForecastApi(params: WeatherQueryParams = {}) {
-  const { data } = await http.get<ApiResponse<WeatherForecastResult & { days: ForecastDayPayload[] }>>(
+  const { data } = await http.get<ApiResponse<Omit<WeatherForecastResult, "days"> & { days: ForecastDayRaw[] }>>(
     "/weather/forecast",
     { params: buildParams(params) }
   );

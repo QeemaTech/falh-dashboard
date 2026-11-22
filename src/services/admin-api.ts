@@ -441,6 +441,8 @@ export type AdminCompany = {
   logo?: string | null;
   city: string;
   phone: string;
+  whatsappNumber?: string | null;
+  showContact?: boolean;
   status: "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED";
   rating: number;
   productsCount: number;
@@ -482,6 +484,14 @@ export async function uploadAdminCompanyLogoApi(companyId: string, file: File) {
 
 export async function fetchAdminCompanyDetails(companyId: string) {
   const { data } = await http.get<ApiResponse<AdminCompany>>(`/admin/companies/${companyId}`);
+  return data.data;
+}
+
+export async function setCompanyShowContactApi(companyId: string, showContact: boolean) {
+  const { data } = await http.patch<ApiResponse<AdminCompany>>(
+    `/admin/companies/${companyId}/show-contact`,
+    { showContact }
+  );
   return data.data;
 }
 

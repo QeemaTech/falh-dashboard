@@ -6,9 +6,11 @@ import {
   Alert,
   Box,
   Button,
+  Checkbox,
   Chip,
   CircularProgress,
   Divider,
+  FormControlLabel,
   Stack,
   TextField,
   Typography,
@@ -43,6 +45,7 @@ import {
   assignCompanyProductLimitApi,
   fetchAdminCompanyDetails,
   setCompanyPartnerApi,
+  setCompanyShowContactApi,
   setCompanyStatusApi,
   uploadAdminCompanyLogoApi,
   type AdminCompany,
@@ -243,6 +246,16 @@ export function CompanyDetailPage() {
       invalidate();
       toast.success(t("companies.limitSuccess"));
     },
+  });
+
+  const showContactMutation = useMutation({
+    mutationFn: (showContact: boolean) => setCompanyShowContactApi(id!, showContact),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(["admin-company-details", id], updated);
+      queryClient.invalidateQueries({ queryKey: ["admin-companies"] });
+      toast.success(t("companies.contactUpdated"));
+    },
+    onError: (err: unknown) => toast.error(getApiErrorMessage(err, t("companies.loadFailed"))),
   });
 
   const statusLabel = (value: CompanyStatus) =>
@@ -462,7 +475,6 @@ export function CompanyDetailPage() {
                 label={t("companies.fieldApplicant")}
                 value={company.applicantName || company.joinApplication?.fullName}
               />
-              <InfoRow label={t("companies.col.phone")} value={company.phone} />
               <InfoRow label={t("companies.fieldEmail")} value={email} />
               <InfoRow label={t("consultants.col.city")} value={company.city} />
               <InfoRow label={t("companies.fieldDisplayDays")} value={String(company.displayDays ?? 30)} />
@@ -474,6 +486,65 @@ export function CompanyDetailPage() {
                     : "—"
                 }
               />
+              <Box
+                sx={{
+                  mt: 1.5,
+                  border: 1,
+                  borderColor: "divider",
+                  borderRadius: "8px",
+                  px: 1.5,
+                  py: 1.25,
+                  bgcolor: "background.paper",
+                }}
+              >
+                <FormControlLabel
+                  sx={{ alignItems: "flex-start", ml: 0, mb: 1 }}
+                  control={
+                    <Checkbox
+                      size="small"
+                      checked={company.showContact !== false}
+                      disabled={showContactMutation.isPending}
+                      onChange={(e) => showContactMutation.mutate(e.target.checked)}
+                    />
+                  }
+                  label={
+                    <Box>
+                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                        {t("companies.showContact")}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        {t("companies.showContactHint")}
+                      </Typography>
+                    </Box>
+                  }
+                />
+                <Stack spacing={1.25} sx={{ pl: 4.5 }}>
+                  <Box>
+                    <Typography
+                      variant="caption"
+                      color="text.secondary"
+                      sx={{ display: "block", fontWeight: 700, fontSize: "0.65rem", textTransform: "uppercase" }}
+                    >
+                      {t("companies.fieldPhone")}
+                    </Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                      {company.phone || "—"}
+                    </Typography>
+                  </Box>
+                  <Box>
+                    <Typography
+                      variant="caption"
+                      color="text.secondary"
+                      sx={{ display: "block", fontWeight: 700, fontSize: "0.65rem", textTransform: "uppercase" }}
+                    >
+                      {t("companies.fieldWhatsapp")}
+                    </Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                      {company.whatsappNumber || "—"}
+                    </Typography>
+                  </Box>
+                </Stack>
+              </Box>
               {description ? (
                 <>
                   <Divider sx={{ my: 1 }} />
