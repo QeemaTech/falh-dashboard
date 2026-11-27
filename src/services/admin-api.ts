@@ -191,6 +191,14 @@ export async function fetchAdminOrderById(orderId: string) {
   return data.data;
 }
 
+export async function updateAdminOrderStatusApi(orderId: string, status: AdminOrderStatus, note?: string) {
+  const { data } = await http.patch<ApiResponse<AdminOrder>>(`/admin/orders/${orderId}/status`, {
+    status,
+    note,
+  });
+  return data.data;
+}
+
 export async function fetchRecentProducts() {
   const { data } = await http.get<ApiResponse<AdminProduct[]>>("/admin/products", {
     params: { page: 1, limit: 5, sortBy: "createdAt", sortOrder: "desc" },
@@ -397,6 +405,18 @@ export async function fetchServiceProviderById(providerId: string) {
   return data.data;
 }
 
+export async function reviewServiceProviderApi(
+  providerId: string,
+  action: "APPROVE" | "REJECT" | "SUSPEND",
+  adminNote?: string
+) {
+  const { data } = await http.patch<ApiResponse<AdminServiceProvider>>(
+    `/admin/service-providers/${providerId}/review`,
+    { action, adminNote }
+  );
+  return data.data;
+}
+
 export async function setServiceProviderShowContactApi(providerId: string, showContact: boolean) {
   const { data } = await http.patch<ApiResponse<AdminServiceProvider>>(
     `/admin/service-providers/${providerId}/show-contact`,
@@ -422,6 +442,8 @@ export type AdminCompany = {
   logo?: string | null;
   city: string;
   phone: string;
+  whatsappNumber?: string | null;
+  showContact?: boolean;
   status: "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED";
   rating: number;
   productsCount: number;
@@ -463,6 +485,14 @@ export async function uploadAdminCompanyLogoApi(companyId: string, file: File) {
 
 export async function fetchAdminCompanyDetails(companyId: string) {
   const { data } = await http.get<ApiResponse<AdminCompany>>(`/admin/companies/${companyId}`);
+  return data.data;
+}
+
+export async function setCompanyShowContactApi(companyId: string, showContact: boolean) {
+  const { data } = await http.patch<ApiResponse<AdminCompany>>(
+    `/admin/companies/${companyId}/show-contact`,
+    { showContact }
+  );
   return data.data;
 }
 
