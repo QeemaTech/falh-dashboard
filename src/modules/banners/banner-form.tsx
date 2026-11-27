@@ -54,6 +54,7 @@ export function BannerForm({
   const isEdit = Boolean(banner?.id);
   const [titleAr, setTitleAr] = useState(banner?.titleAr || banner?.title || "");
   const [titleEn, setTitleEn] = useState(banner?.titleEn || "");
+  const [notificationTitle, setNotificationTitle] = useState(banner?.notificationTitle || "");
   const [badgeTextAr, setBadgeTextAr] = useState(banner?.badgeTextAr || banner?.badgeText || "");
   const [badgeTextEn, setBadgeTextEn] = useState(banner?.badgeTextEn || "");
   const [selectedTargets, setSelectedTargets] = useState<BannerTargetType[]>(() => targetsFromBanner(banner));
@@ -108,6 +109,7 @@ export function BannerForm({
       const payload = {
         titleAr: titleAr.trim(),
         titleEn: titleEn.trim(),
+        notificationTitle: notificationTitle.trim() ? notificationTitle.trim() : (isEdit ? "" : undefined),
         badgeTextAr: badgeTextAr.trim() || undefined,
         badgeTextEn: badgeTextEn.trim() || undefined,
         badgeText: badgeTextAr.trim() || badgeTextEn.trim() || undefined,
@@ -155,6 +157,15 @@ export function BannerForm({
         label={t("banners.fieldTitleEn")}
         value={titleEn}
         onChange={(e) => setTitleEn(e.target.value)}
+      />
+      <TextField
+        size="small"
+        fullWidth
+        label={t("banners.fieldNotificationTitle")}
+        value={notificationTitle}
+        onChange={(e) => setNotificationTitle(e.target.value)}
+        placeholder={t("banners.fieldNotificationTitlePlaceholder")}
+        helperText={t("banners.fieldNotificationTitleHint")}
       />
 
       <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
