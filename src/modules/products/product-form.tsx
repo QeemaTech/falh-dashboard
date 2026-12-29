@@ -274,7 +274,7 @@ export function ProductForm({
       if (!categoryId) throw new Error(t("products.form.errorCategory"));
       if (requiresCityAndCenter && !governorateId) throw new Error(t("products.form.errorGovernorate"));
       if (requiresCityAndCenter && !cityId) throw new Error(t("products.form.errorCity"));
-      if (requiresCityAndCenter && !centerId) throw new Error(t("products.form.errorCenter"));
+      // المركز اختياري: a governorate + city is a complete location on its own.
       if (contactPhone.trim().length < 8) throw new Error(t("products.form.errorContactPhone"));
       if (whatsappNumber.trim().length < 8) throw new Error(t("products.form.errorWhatsappNumber"));
 
@@ -304,7 +304,9 @@ export function ProductForm({
           : requiresGovernorate
             ? city || undefined
             : undefined,
-        ...(requiresCityAndCenter ? { governorateId, cityId, centerId } : {}),
+        // centerId is sent as "" when cleared, so the backend stores null instead
+        // of keeping a stale center from a previously selected city.
+        ...(requiresCityAndCenter ? { governorateId, cityId, centerId: centerId || "" } : {}),
         ...(parsedLat !== undefined && parsedLng !== undefined ? { lat: parsedLat, lng: parsedLng } : {}),
         price: price.trim() === "" ? null : Number(price),
         originalPrice: originalPrice.trim() === "" ? null : Number(originalPrice),
@@ -664,8 +666,8 @@ export function ProductForm({
           <Typography variant="caption" color="text.secondary">
             {requiresCityAndCenter
               ? isArabic
-                ? "المحافظة والمدينة والمركز وتحديد الموقع على الخريطة"
-                : "Governorate, city, center, and optional map position"
+                ? "المحافظة والمدينة مطلوبتان، والمركز وتحديد الموقع على الخريطة اختياريان"
+                : "Governorate and city are required; center and map position are optional"
               : isArabic
                 ? "المحافظة وتحديد الموقع على الخريطة"
                 : "Governorate and interactive map position"}
@@ -729,13 +731,12 @@ export function ProductForm({
               select
               size="small"
               fullWidth
-              required
               label={t("products.form.center")}
               value={centerId}
               disabled={!cityId}
               onChange={(e) => setCenterId(e.target.value)}
             >
-              <MenuItem value="">{t("categories.fields.select")}</MenuItem>
+              <MenuItem value="">{t("products.form.centerNone")}</MenuItem>
               {locationCenters.map((option) => (
                 <MenuItem key={option.id} value={option.id}>
                   {language === "ar" ? option.nameAr || option.nameEn || option.name : option.nameEn || option.nameAr || option.name}
