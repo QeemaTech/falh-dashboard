@@ -92,6 +92,7 @@ export type AdminBanner = {
   badgeText?: string | null;
   badgeTextAr?: string | null;
   badgeTextEn?: string | null;
+  notificationTitle?: string | null;
   imagePath: string;
   companyId?: string | null;
   productId?: string | null;
@@ -1127,6 +1128,7 @@ export async function fetchAdminBanners() {
 export type BannerFormPayload = {
   titleAr: string;
   titleEn: string;
+  notificationTitle?: string | null;
   badgeTextAr?: string | null;
   badgeTextEn?: string | null;
   badgeText?: string | null;
@@ -1145,6 +1147,9 @@ function appendBannerFormData(payload: BannerFormPayload) {
   const formData = new FormData();
   formData.append("titleAr", payload.titleAr);
   formData.append("titleEn", payload.titleEn);
+  if (payload.notificationTitle !== undefined) {
+    formData.append("notificationTitle", payload.notificationTitle ?? "");
+  }
   if (payload.image) {
     formData.append("image", payload.image);
   }
