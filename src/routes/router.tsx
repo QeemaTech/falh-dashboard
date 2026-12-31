@@ -41,6 +41,7 @@ import { JoinRequestDetailPage } from "../modules/join-us/join-request-detail-pa
 import { ProviderTypesPage } from "../modules/provider-forms/provider-types-page";
 import { ProviderFormBuilderPage } from "../modules/provider-forms/provider-form-builder-page";
 import { CompanyProductsPage } from "../modules/company-portal/company-products-page";
+import { CompanyOrdersPage } from "../modules/company-portal/company-orders-page";
 import { CompanyDashboardPage } from "../modules/company-portal/company-dashboard-page";
 import { CompanyProfilePage } from "../modules/company-portal/company-profile-page";
 import { ContentManagementPage } from "../modules/content-management/content-management-page";
@@ -155,6 +156,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <CompanyDashboardPage /> },
           { path: "products", element: <CompanyProductsPage /> },
+          { path: "orders", element: <CompanyOrdersPage /> },
           { path: "profile", element: <CompanyProfilePage /> },
           { path: "notifications", element: <NotificationsPage /> },
           { path: "*", element: <NotFoundPage /> },

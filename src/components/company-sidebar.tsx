@@ -1,5 +1,5 @@
 import type { SvgIconComponent } from "@mui/icons-material";
-import { Business, Dashboard, Inventory2, Notifications } from "@mui/icons-material";
+import { Business, Dashboard, Inventory2, Notifications, ReceiptLong } from "@mui/icons-material";
 import {
   Box,
   Drawer,
@@ -27,7 +27,10 @@ const sections: Array<{ titleKey: string; items: NavItem[] }> = [
   },
   {
     titleKey: "company.nav.section.catalog",
-    items: [{ to: "/company/products", labelKey: "company.nav.products", icon: Inventory2 }],
+    items: [
+      { to: "/company/products", labelKey: "company.nav.products", icon: Inventory2 },
+      { to: "/company/orders", labelKey: "company.nav.orders", icon: ReceiptLong },
+    ],
   },
   {
     titleKey: "company.nav.section.account",
