@@ -19,6 +19,7 @@ import {
   WbSunny,
   AccountBalance,
   Article,
+  Comment,
 } from "@mui/icons-material";
 import {
   Box,
@@ -69,6 +70,7 @@ const sections: Array<{ titleKey: string; items: NavItem[] }> = [
       { to: "/banners", labelKey: "nav.banners", icon: Campaign, permission: "banners.view" },
       { to: "/notifications", labelKey: "nav.notifications", icon: Notifications, permission: "notifications.view" },
       { to: "/content-management", labelKey: "nav.contentManagement", icon: Article, permission: "settings.view" },
+      { to: "/reviews", labelKey: "nav.reviews", icon: Comment, permission: "reviews.view" },
     ],
   },
   {

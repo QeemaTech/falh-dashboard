@@ -1768,3 +1768,40 @@ export async function deleteAdminTermApi(termId: string) {
   return data;
 }
 
+
+export type AdminReviewTargetKind = "COMPANY" | "USER" | "PROVIDER" | "PRODUCT";
+
+export type AdminReview = {
+  id: string;
+  rating: number;
+  comment: string;
+  author: { id: string; name: string; phone: string | null; profileImage: string | null } | null;
+  target: { kind: AdminReviewTargetKind; id: string; name: string | null } | null;
+  reportCount: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type AdminReviewsQuery = {
+  page: number;
+  limit: number;
+  search?: string;
+  targetType?: AdminReviewTargetKind;
+  rating?: number;
+  withCommentOnly?: boolean;
+  reportedOnly?: boolean;
+  sortBy?: "createdAt" | "rating";
+  sortOrder?: "asc" | "desc";
+};
+
+export async function fetchAdminReviews(params: AdminReviewsQuery) {
+  const { data } = await http.get<ApiResponse<AdminReview[]>>("/admin/reviews", { params });
+  return { items: data.data, meta: data.meta };
+}
+
+export async function deleteAdminReviewApi(reviewId: string) {
+  const { data } = await http.delete<
+    ApiResponse<{ deleted: boolean; reviewId: string; resolvedReports: number }>
+  >(`/admin/reviews/${reviewId}`);
+  return data.data;
+}

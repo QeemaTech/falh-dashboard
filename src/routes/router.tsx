@@ -24,6 +24,7 @@ import { NotificationsPage } from "../modules/notifications/notifications-page";
 import { FinancePage } from "../modules/finance/finance-page";
 import { FinanceDetailPage } from "../modules/finance/finance-detail-page";
 import { ConsultantsPage } from "../modules/consultants/consultants-page";
+import { ReviewsPage } from "../modules/reviews/reviews-page";
 import { ConsultantDetailPage } from "../modules/consultants/consultant-detail-page";
 import { CropPricesPage } from "../modules/crop-prices/crop-prices-page";
 import { MarketPage } from "../modules/market/market-page";
@@ -125,6 +126,7 @@ export const router = createBrowserRouter([
           { path: "terms", element: <ContentManagementPage /> },
           { path: "privacy-policy", element: <ContentManagementPage /> },
           { path: "consultants", element: <ConsultantsPage /> },
+          { path: "reviews", element: <ReviewsPage /> },
           { path: "consultants/:id", element: <ConsultantDetailPage /> },
           { path: "crop-prices", element: <CropPricesPage /> },
           { path: "market", element: <MarketPage /> },
