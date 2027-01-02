@@ -87,6 +87,9 @@ export type CompanyOrder = {
   /** Only this company's lines — never the order-wide total. */
   companyTotal: number;
   customer: { id: string; name: string; phone?: string | null } | null;
+  /** Who pulled the order back, when it is CANCELLED. null on every other status. */
+  cancelledBy: "CUSTOMER" | "ADMIN" | "UNKNOWN" | null;
+  cancelledAt: string | null;
   items: CompanyOrderItem[];
   createdAt: string;
   updatedAt: string;
@@ -94,6 +97,8 @@ export type CompanyOrder = {
 
 export type CompanyOrderDetail = CompanyOrder & {
   notes: string | null;
+  /** Free text the customer optionally left when cancelling. */
+  cancelReason: string | null;
   address: {
     id: string;
     label: string | null;

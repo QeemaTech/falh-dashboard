@@ -21,7 +21,9 @@ import {
   localizeNotification,
   notificationTypeLabel,
 } from "../modules/notifications/notification-utils";
+import { notificationTarget } from "../modules/notifications/notification-target";
 import { useNotifications } from "../modules/notifications/use-notifications";
+import { useAuth } from "../store/auth-store";
 import type { NotificationRecord } from "../services/notifications-api";
 
 type Props = {
@@ -43,6 +45,7 @@ export function NotificationMenu({
   const { open, close, toggle, containerRef, anchorEl } = externalDropdown ?? internalDropdown;
   const { t, language } = useI18n();
   const { items, unreadCount, isLoading, markAsRead, markAllAsRead, isMarkingRead } = useNotifications(8);
+  const { isCompany } = useAuth();
 
   const menuAnchorHorizontal = theme.direction === "rtl" ? "left" : "right";
 
@@ -56,7 +59,9 @@ export function NotificationMenu({
       markAsRead(notification.id);
     }
     close();
-    navigate(viewAllPath);
+    // Go to the thing the notification is about. When it points at nothing this
+    // portal can open, fall back to the full list, as before.
+    navigate(notificationTarget(notification, isCompany ? "company" : "admin") ?? viewAllPath);
   };
 
   return (

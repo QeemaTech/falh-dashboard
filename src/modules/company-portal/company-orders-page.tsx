@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useSearchParams } from "react-router-dom";
 import { ReceiptLong } from "@mui/icons-material";
 import {
+  Alert,
+  AlertTitle,
   Avatar,
   Box,
   Chip,
@@ -57,7 +60,21 @@ export function CompanyOrdersPage() {
   const [status, setStatus] = useState<string>(ALL);
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
-  const [openOrderId, setOpenOrderId] = useState<string | null>(null);
+  // `?order=<id>` opens an order straight from a notification, and survives a
+  // reload or a shared link. Closing the drawer clears it again.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const openOrderId = searchParams.get("order");
+  const setOpenOrderId = (orderId: string | null) => {
+    setSearchParams(
+      (params) => {
+        const next = new URLSearchParams(params);
+        if (orderId) next.set("order", orderId);
+        else next.delete("order");
+        return next;
+      },
+      { replace: true }
+    );
+  };
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -265,6 +282,28 @@ export function CompanyOrdersPage() {
                 {new Date(detail.createdAt).toLocaleString(locale)}
               </Typography>
             </Stack>
+
+            {detail.status === "CANCELLED" ? (
+              <Alert severity="error" variant="outlined" sx={{ borderRadius: "8px" }}>
+                <AlertTitle sx={{ fontWeight: 700, mb: 0.25 }}>
+                  {detail.cancelledBy === "CUSTOMER"
+                    ? t("companyOrders.cancelledByCustomer")
+                    : detail.cancelledBy === "ADMIN"
+                      ? t("companyOrders.cancelledByAdmin")
+                      : t("orders.status.CANCELLED")}
+                </AlertTitle>
+                {detail.cancelledAt ? (
+                  <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                    {new Date(detail.cancelledAt).toLocaleString(locale)}
+                  </Typography>
+                ) : null}
+                {detail.cancelReason ? (
+                  <Typography variant="body2" sx={{ mt: 0.5 }}>
+                    {t("companyOrders.cancelReason")}: {detail.cancelReason}
+                  </Typography>
+                ) : null}
+              </Alert>
+            ) : null}
 
             <Paper variant="outlined" sx={{ p: 2, borderRadius: "8px" }}>
               <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { DoneAll } from "@mui/icons-material";
 import { Button, Chip, Stack } from "@mui/material";
 import {
@@ -14,7 +15,9 @@ import {
   localizeNotification,
   notificationTypeLabel,
 } from "./notification-utils";
+import { notificationTarget } from "./notification-target";
 import { useNotifications } from "./use-notifications";
+import { useAuth } from "../../store/auth-store";
 import type { NotificationRecord } from "../../services/notifications-api";
 
 type NotificationRow = {
@@ -29,6 +32,9 @@ type NotificationRow = {
 
 export function NotificationsPage() {
   const { t, language } = useI18n();
+  const navigate = useNavigate();
+  const { isCompany } = useAuth();
+  const audience = isCompany ? "company" : "admin";
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const {
@@ -99,6 +105,11 @@ export function NotificationsPage() {
           if (!row._raw.isRead) {
             markAsRead(row._raw.id);
           }
+          // A notification about an order, a product or an application opens that
+          // thing. One that points at nothing we have a screen for just gets
+          // marked read, which is what it was already doing.
+          const target = notificationTarget(row._raw, audience);
+          if (target) navigate(target);
         }}
         columns={[
           { key: "type", label: t("notifications.col.type") },

@@ -76,6 +76,12 @@ export type AdminOrder = {
   paymentMethod?: AdminPaymentMethod;
   isPaid?: boolean;
   notes?: string | null;
+  /** Set only on a CANCELLED order: when it was cancelled, by whom, and why. */
+  cancelledAt?: string | null;
+  cancelledById?: string | null;
+  cancelReason?: string | null;
+  /** False once the order is PREPARING or later — the customer can no longer cancel it. */
+  canCancel?: boolean;
   createdAt: string;
   updatedAt?: string;
   user?: { id?: string; name?: string; phone?: string; email?: string };

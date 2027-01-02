@@ -120,6 +120,41 @@ export function OrderDetailPage() {
             </DetailGrid>
           ),
         },
+        // Only on a cancelled order, and placed high on the page: an admin opening
+        // it needs to see who pulled it back before anything else.
+        ...(orderDetail.status === "CANCELLED"
+          ? [
+              {
+                title: t("orders.detail.sectionCancellation"),
+                content: (
+                  <DetailGrid>
+                    <DetailField
+                      label={t("orders.detail.cancelledBy")}
+                      value={
+                        !orderDetail.cancelledById
+                          ? "—"
+                          : orderDetail.cancelledById === orderDetail.user?.id
+                            ? t("orders.detail.cancelledByCustomer")
+                            : t("orders.detail.cancelledByAdmin")
+                      }
+                    />
+                    <DetailField
+                      label={t("orders.detail.cancelledAt")}
+                      value={
+                        orderDetail.cancelledAt
+                          ? new Date(orderDetail.cancelledAt).toLocaleString(locale)
+                          : "—"
+                      }
+                    />
+                    <DetailField
+                      label={t("orders.detail.cancelReason")}
+                      value={orderDetail.cancelReason || "—"}
+                    />
+                  </DetailGrid>
+                ),
+              },
+            ]
+          : []),
         {
           title: t("orders.detail.sectionCustomer"),
           content: (
